@@ -1,0 +1,42 @@
+version: "2"
+
+services:
+  proxy:
+    depends_on:
+      - api
+    restart: always
+    container_name: traffic-proxy
+    build:
+      context: .docker/nginx
+      dockerfile: Dockerfile
+    ports:
+      - 8080:8080
+    networks:
+      - traffic-network
+
+  db:
+    image: postgres:12.0-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    container_name: traffic-db
+    env_file:
+      - .docker/postgres/.env
+    ports:
+      - 5432:5432
+    networks:
+      - traffic-network
+
+  api:
+    build: .
+    container_name: traffic-api
+    env_file: .env
+    depends_on:
+      - db
+    networks:
+      - traffic-network
+
+networks:
+  traffic-network:
+    driver: bridge
+volumes:
+  postgres_data:

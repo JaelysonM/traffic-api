@@ -1,0 +1,28 @@
+version: "2"
+
+services:
+  proxy:
+    depends_on:
+      - api
+    restart: always
+    container_name: traffic-staging-proxy
+    build:
+      context: .docker/nginx
+      dockerfile: Dockerfile
+    ports:
+      - 8081:8080
+    networks:
+      - traffic-network
+
+  api:
+    build: .
+    container_name: traffic-staging-api
+    env_file: .env
+    networks:
+      - traffic-network
+
+networks:
+  traffic-network:
+    driver: bridge
+volumes:
+  postgres_data:
